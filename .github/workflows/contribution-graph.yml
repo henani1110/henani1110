@@ -1,0 +1,33 @@
+name: Refresh 3D contribution graph
+'on':
+  schedule:
+    - cron: '23 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-contribution-graph
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'henani1110/henani1110' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Render the public contribution calendar
+        run: python3 scripts/render_contributions.py
+      - name: Publish only the changed image
+        run: |
+          git add -- contributions-3d.svg
+          if git diff --cached --quiet; then
+            echo "The contribution graph is unchanged."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh 3D contribution graph'
+          git push origin "HEAD:$GITHUB_REF"
