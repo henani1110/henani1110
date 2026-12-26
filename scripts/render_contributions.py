@@ -45,7 +45,9 @@ def parse(html):
     p = Calendar()
     p.feed(html)
     p.close()
-    if not 365 <= len(p.days) <= 367 or p.days.keys() != p.counts.keys():
+    # GitHub aligns the calendar's first week to Sunday, adding up to six days
+    # to the inclusive one-year range (including leap years).
+    if not 365 <= len(p.days) <= 373 or p.days.keys() != p.counts.keys():
         raise ValueError("Incomplete public calendar; refusing to overwrite the existing SVG")
     result = sorted((day, p.counts[key]) for key, day in p.days.items())
     if any(b[0] - a[0] != timedelta(days=1) for a, b in zip(result, result[1:])):
